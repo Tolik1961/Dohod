@@ -1,0 +1,812 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Учёт доходов | Категории + Отчёты по категориям и периоду</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            margin: 0;
+            padding: 24px 20px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 18px;
+            border-left: 5px solid #10b981;
+            padding-left: 16px;
+            color: #0f172a;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .field-group {
+            flex: 1 1 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-group label {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        input, select, button {
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            background: white;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        button {
+            background: #10b981;
+            color: white;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            padding: 10px 22px;
+        }
+
+        button:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: #3b82f6;
+        }
+        button.secondary:hover {
+            background: #2563eb;
+        }
+        button.danger {
+            background: #ef4444;
+        }
+        button.danger:hover {
+            background: #dc2626;
+        }
+        button.outline {
+            background: white;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+        }
+        button.outline:hover {
+            background: #f8fafc;
+        }
+        button.small {
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            border: none;
+            color: #b91c1c;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: #e0f2fe;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .summary-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .total-card {
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 16px 20px;
+            flex: 1;
+            min-width: 180px;
+        }
+        .total-amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 16px 0 0;
+        }
+        .category-chip {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 6px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+        .category-chip button {
+            background: none;
+            border: none;
+            color: #b91c1c;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .category-chip button:hover {
+            transform: scale(1.1);
+            color: #7f1a1a;
+        }
+        hr {
+            margin: 20px 0;
+            border: 0;
+            height: 1px;
+            background: #e2e8f0;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .info-text {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 6px;
+        }
+        .report-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 40px;
+            color: #475569;
+        }
+        .tab-btn.active {
+            background: #e6f7ef;
+            color: #0f7b4b;
+        }
+        .report-pane {
+            display: none;
+        }
+        .report-pane.active-pane {
+            display: block;
+        }
+        @media (max-width: 700px) {
+            body { padding: 16px; }
+            .card { padding: 16px; }
+            .form-row { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Карточка добавления дохода -->
+    <div class="card">
+        <div class="card-title">📥 Добавить доход</div>
+        <div class="form-row">
+            <div class="field-group">
+                <label>💰 Сумма (₽)</label>
+                <input type="number" id="amountInput" step="0.01" min="0.01" placeholder="например 1500.50">
+            </div>
+            <div class="field-group">
+                <label>📂 Категория</label>
+                <input type="text" id="categoryInput" list="categoryOptions" placeholder="Выберите или введите новую">
+                <datalist id="categoryOptions"></datalist>
+            </div>
+            <div class="field-group">
+                <label>📅 Дата</label>
+                <input type="date" id="dateInput">
+            </div>
+            <div class="field-group" style="justify-content: flex-end;">
+                <button id="addIncomeBtn">➕ Добавить доход</button>
+            </div>
+        </div>
+        <div class="flex-between">
+            <button id="clearAllBtn" class="outline danger" style="background:white; color:#b91c1c;">🗑 Очистить все доходы</button>
+            <small style="color:#64748b;">*Новая категория при добавлении дохода сохранится в список</small>
+        </div>
+    </div>
+
+    <!-- Управление категориями -->
+    <div class="card">
+        <div class="card-title">🏷️ Управление категориями</div>
+        <div class="form-row" style="margin-bottom: 12px;">
+            <div class="field-group" style="flex: 2;">
+                <label>Новая категория</label>
+                <input type="text" id="newCategoryName" placeholder="Например: Бонус, Инвестиции">
+            </div>
+            <div class="field-group">
+                <button id="addCategoryBtn" class="secondary">➕ Добавить категорию</button>
+            </div>
+        </div>
+        <div id="categoriesContainer">
+            <div class="category-list" id="categoryList"></div>
+        </div>
+        <div class="info-text">✓ Категории, которые уже используются в доходах, нельзя удалить.</div>
+    </div>
+
+    <!-- Список всех доходов -->
+    <div class="card">
+        <div class="card-title">📋 Все доходы</div>
+        <div class="table-wrapper">
+            <table id="incomeTable">
+                <thead><tr><th>Дата</th><th>Категория</th><th>Сумма (₽)</th><th></th></tr></thead>
+                <tbody id="incomeTableBody"><tr><td colspan="4" style="text-align:center;">Нет доходов. Добавьте первый!</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Отчёты: вкладки "Общий" и "По категории" -->
+    <div class="card" style="background: #fefce8; border-left: 4px solid #facc15;">
+        <div class="card-title">📊 Отчёты</div>
+        <div class="report-tabs">
+            <button id="tabGeneralBtn" class="tab-btn active">📈 Общий отчёт за период</button>
+            <button id="tabCategoryBtn" class="tab-btn">🏷️ Отчёт по категории</button>
+        </div>
+       
+        <!-- Панель общего отчёта -->
+        <div id="generalReportPane" class="report-pane active-pane">
+            <div class="form-row">
+                <div class="field-group">
+                    <label>📅 С (дата начала)</label>
+                    <input type="date" id="reportStartDateGeneral">
+                </div>
+                <div class="field-group">
+                    <label>📅 По (дата конца)</label>
+                    <input type="date" id="reportEndDateGeneral">
+                </div>
+                <div class="field-group">
+                    <button id="generateGeneralReportBtn" class="secondary">📈 Сформировать общий отчёт</button>
+                </div>
+            </div>
+            <div id="generalReportResult"><div style="color:#64748b; text-align:center; padding: 24px;">Выберите период и нажмите «Сформировать общий отчёт»</div></div>
+        </div>
+
+        <!-- Панель отчёта по категории -->
+        <div id="categoryReportPane" class="report-pane">
+            <div class="form-row">
+                <div class="field-group">
+                    <label>🏷️ Категория</label>
+                    <select id="categorySelectReport">
+                        <option value="">-- Выберите категорию --</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>📅 С (дата начала)</label>
+                    <input type="date" id="reportStartDateCategory">
+                </div>
+                <div class="field-group">
+                    <label>📅 По (дата конца)</label>
+                    <input type="date" id="reportEndDateCategory">
+                </div>
+                <div class="field-group">
+                    <button id="generateCategoryReportBtn" class="secondary">📊 Сформировать отчёт по категории</button>
+                </div>
+            </div>
+            <div id="categoryReportResult"><div style="color:#64748b; text-align:center; padding: 24px;">Выберите категорию и период, чтобы увидеть детальный отчёт.</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------- МОДЕЛЬ ДАННЫХ -------------------
+    let incomes = [];        // { id, amount, category, date }
+    let categories = [];     // массив строк
+
+    const STORAGE_INCOMES = "income_tracker_app";
+    const STORAGE_CATEGORIES = "income_categories_app";
+
+    function loadCategories() {
+        const stored = localStorage.getItem(STORAGE_CATEGORIES);
+        if (stored) {
+            try {
+                categories = JSON.parse(stored);
+                if (!Array.isArray(categories)) categories = [];
+            } catch(e) { categories = []; }
+        }
+        if (!categories || categories.length === 0) {
+            categories = ["Зарплата", "Фриланс", "Подарок", "Проценты", "Кэшбэк", "Другое"];
+            saveCategories();
+        }
+    }
+    function saveCategories() {
+        localStorage.setItem(STORAGE_CATEGORIES, JSON.stringify(categories));
+    }
+
+    function loadIncomes() {
+        const stored = localStorage.getItem(STORAGE_INCOMES);
+        if (stored) {
+            try {
+                incomes = JSON.parse(stored);
+                if (!incomes.every(item => item.hasOwnProperty('id'))) {
+                    incomes = incomes.map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
+                    saveIncomes();
+                }
+            } catch(e) { incomes = []; }
+        } else {
+            incomes = [
+                { id: 1001, amount: 45000, category: "Зарплата", date: getTodayISO() },
+                { id: 1002, amount: 5200, category: "Фриланс", date: getDateDaysAgo(5) },
+                { id: 1003, amount: 3000, category: "Подарок", date: getDateDaysAgo(12) }
+            ];
+            saveIncomes();
+        }
+        syncCategoriesFromIncomes();
+    }
+    function syncCategoriesFromIncomes() {
+        let updated = false;
+        for (let inc of incomes) {
+            if (inc.category && !categories.includes(inc.category)) {
+                categories.push(inc.category);
+                updated = true;
+            }
+        }
+        if (updated) {
+            saveCategories();
+            renderCategoriesList();
+            updateCategoryDatalist();
+            updateCategorySelect();
+        }
+    }
+    function saveIncomes() {
+        localStorage.setItem(STORAGE_INCOMES, JSON.stringify(incomes));
+    }
+    function getTodayISO() {
+        return new Date().toISOString().split('T')[0];
+    }
+    function getDateDaysAgo(days) {
+        const d = new Date();
+        d.setDate(d.getDate() - days);
+        return d.toISOString().split('T')[0];
+    }
+    function generateId() {
+        return Date.now() + Math.floor(Math.random() * 10000);
+    }
+
+    // Добавить категорию
+    function addCategory(catName) {
+        catName = catName.trim();
+        if (!catName) return false;
+        if (categories.includes(catName)) {
+            alert(`Категория "${catName}" уже существует`);
+            return false;
+        }
+        categories.push(catName);
+        categories.sort((a,b) => a.localeCompare(b));
+        saveCategories();
+        renderCategoriesList();
+        updateCategoryDatalist();
+        updateCategorySelect();
+        return true;
+    }
+    function deleteCategory(catName) {
+        const isUsed = incomes.some(inc => inc.category === catName);
+        if (isUsed) {
+            alert(`Невозможно удалить категорию "${catName}", так как она используется в доходах.`);
+            return false;
+        }
+        const index = categories.indexOf(catName);
+        if (index !== -1) {
+            categories.splice(index, 1);
+            saveCategories();
+            renderCategoriesList();
+            updateCategoryDatalist();
+            updateCategorySelect();
+            return true;
+        }
+        return false;
+    }
+
+    // Добавление дохода
+    function addIncome(amount, category, date) {
+        if (!amount || isNaN(amount) || amount <= 0) {
+            alert("Введите корректную сумму (>0)");
+            return false;
+        }
+        if (!category || category.trim() === "") {
+            alert("Укажите категорию");
+            return false;
+        }
+        if (!date) {
+            alert("Выберите дату");
+            return false;
+        }
+        const dateObj = new Date(date);
+        if (isNaN(dateObj.getTime())) {
+            alert("Некорректная дата");
+            return false;
+        }
+        const cleanCategory = category.trim();
+        if (!categories.includes(cleanCategory)) {
+            addCategory(cleanCategory);
+        }
+        const newIncome = {
+            id: generateId(),
+            amount: parseFloat(amount),
+            category: cleanCategory,
+            date: date
+        };
+        incomes.push(newIncome);
+        incomes.sort((a,b) => (a.date < b.date ? 1 : -1));
+        saveIncomes();
+        renderAllIncomes();
+        return true;
+    }
+    function deleteIncomeById(id) {
+        incomes = incomes.filter(inc => inc.id !== id);
+        saveIncomes();
+        renderAllIncomes();
+        // Обновить категории (возможно, стала неиспользуемой — просто обновим список для кнопок удаления)
+        renderCategoriesList();
+        // Если отчёты открыты, сбросим результаты, чтобы не было путаницы
+        document.getElementById("generalReportResult").innerHTML = `<div style="color:#64748b; text-align:center; padding: 24px;">Данные обновлены. Сформируйте отчёт заново.</div>`;
+        document.getElementById("categoryReportResult").innerHTML = `<div style="color:#64748b; text-align:center; padding: 24px;">Данные обновлены. Выберите категорию и период.</div>`;
+    }
+    function clearAllIncomes() {
+        if (confirm("Удалить ВСЕ доходы? Категории останутся.")) {
+            incomes = [];
+            saveIncomes();
+            renderAllIncomes();
+            document.getElementById("generalReportResult").innerHTML = `<div style="color:#64748b; text-align:center; padding: 24px;">Доходы удалены. Добавьте новые.</div>`;
+            document.getElementById("categoryReportResult").innerHTML = `<div style="color:#64748b; text-align:center; padding: 24px;">Нет доходов для отчётов.</div>`;
+            renderCategoriesList(); // обновить статус удаления категорий
+        }
+    }
+
+    // ------------------- UI ОБНОВЛЕНИЯ -------------------
+    function updateCategoryDatalist() {
+        const datalist = document.getElementById("categoryOptions");
+        if (!datalist) return;
+        datalist.innerHTML = "";
+        for (let cat of categories) {
+            const option = document.createElement("option");
+            option.value = cat;
+            datalist.appendChild(option);
+        }
+    }
+    function updateCategorySelect() {
+        const select = document.getElementById("categorySelectReport");
+        if (!select) return;
+        select.innerHTML = '<option value="">-- Выберите категорию --</option>';
+        for (let cat of categories) {
+            const option = document.createElement("option");
+            option.value = cat;
+            option.textContent = cat;
+            select.appendChild(option);
+        }
+    }
+    function renderCategoriesList() {
+        const container = document.getElementById("categoryList");
+        if (!container) return;
+        if (categories.length === 0) {
+            container.innerHTML = '<div class="info-text">Нет категорий, добавьте первую</div>';
+            return;
+        }
+        let html = '';
+        for (let cat of categories) {
+            const isUsed = incomes.some(inc => inc.category === cat);
+            const disabledAttr = isUsed ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : '';
+            html += `
+                <div class="category-chip">
+                    <span>${escapeHtml(cat)}</span>
+                    <button class="delete-cat-btn" data-cat="${escapeHtml(cat)}" ${disabledAttr} ${isUsed ? 'title="Используется в доходах, удаление невозможно"' : 'title="Удалить категорию"'}>✖</button>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        document.querySelectorAll(".delete-cat-btn").forEach(btn => {
+            const catName = btn.getAttribute("data-cat");
+            if (!btn.disabled && catName) {
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    deleteCategory(catName);
+                });
+            }
+        });
+    }
+    function renderAllIncomes() {
+        const tbody = document.getElementById("incomeTableBody");
+        if (!tbody) return;
+        if (incomes.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Нет доходов. Добавьте первый!</td></tr>`;
+            return;
+        }
+        let html = "";
+        for (let inc of incomes) {
+            html += `
+                <tr>
+                    <td>${escapeHtml(inc.date)}</td>
+                    <td><span class="category-badge">${escapeHtml(inc.category)}</span></td>
+                    <td style="font-weight:500;">${formatMoney(inc.amount)} ₽</td>
+                    <td><button class="delete-btn" data-id="${inc.id}">✖ Удалить</button></td>
+                </tr>
+            `;
+        }
+        tbody.innerHTML = html;
+        document.querySelectorAll(".delete-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const id = parseInt(btn.getAttribute("data-id"));
+                if (!isNaN(id)) deleteIncomeById(id);
+            });
+        });
+    }
+    function formatMoney(value) {
+        return value.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ------------------- ОТЧЁТЫ -------------------
+    // Общий отчёт за период
+    function generateGeneralReport(startDateStr, endDateStr) {
+        if (!startDateStr || !endDateStr) {
+            alert("Укажите начальную и конечную дату для общего отчёта");
+            return;
+        }
+        const start = new Date(startDateStr);
+        const end = new Date(endDateStr);
+        if (isNaN(start) || isNaN(end) || start > end) {
+            alert("Некорректный диапазон дат");
+            return;
+        }
+        const filtered = incomes.filter(inc => inc.date >= startDateStr && inc.date <= endDateStr);
+        if (filtered.length === 0) {
+            document.getElementById("generalReportResult").innerHTML = `<div style="background:#fff7ed; border-radius:20px; padding:24px; text-align:center;">⚠️ За период ${startDateStr} — ${endDateStr} доходов нет.</div>`;
+            return;
+        }
+        const categoryMap = new Map();
+        let totalSum = 0;
+        for (let inc of filtered) {
+            totalSum += inc.amount;
+            categoryMap.set(inc.category, (categoryMap.get(inc.category) || 0) + inc.amount);
+        }
+        let categoryRows = [];
+        for (let [cat, sum] of categoryMap.entries()) {
+            categoryRows.push(`<tr><td><strong>${escapeHtml(cat)}</strong></td><td style="text-align:right;">${formatMoney(sum)} ₽</td>`);
+        }
+        categoryRows.sort((a,b) => {
+            const sumA = parseFloat(a.match(/[d,]+.?d*/)?.[0].replace(/,/g,'') || 0);
+            const sumB = parseFloat(b.match(/[d,]+.?d*/)?.[0].replace(/,/g,'') || 0);
+            return sumB - sumA;
+        });
+        let detailsHtml = "";
+        for (let inc of filtered) {
+            detailsHtml += `<tr><td>${escapeHtml(inc.date)}</td><td>${escapeHtml(inc.category)}</td><td style="text-align:right;">${formatMoney(inc.amount)} ₽</td></tr>`;
+        }
+        const reportHtml = `
+            <div class="summary-grid">
+                <div class="total-card"><h3>📆 Период</h3><div>${startDateStr} — ${endDateStr}</div><h3>💰 Общий доход</h3><div class="total-amount">${formatMoney(totalSum)} ₽</div></div>
+                <div class="total-card"><h3>📊 Суммы по категориям</h3><table style="width:100%;"><tbody>${categoryRows.join('')}<tr style="border-top:2px solid #cbd5e1;"><td><b>ВСЕГО</b></td><td style="text-align:right;"><b>${formatMoney(totalSum)} ₽</b></td></tr></tbody></table></div>
+            </div><hr><div><strong>📋 Детализация (${filtered.length} записей)</strong></div><div class="table-wrapper"><table><thead><tr><th>Дата</th><th>Категория</th><th style="text-align:right;">Сумма (₽)</th></tr></thead><tbody>${detailsHtml}</tbody></table></div>
+        `;
+        document.getElementById("generalReportResult").innerHTML = reportHtml;
+    }
+
+    // Отчёт по выбранной категории за период
+    function generateCategoryReport(category, startDateStr, endDateStr) {
+        if (!category) {
+            alert("Выберите категорию для отчёта");
+            return;
+        }
+        if (!startDateStr || !endDateStr) {
+            alert("Укажите период (начало и конец)");
+            return;
+        }
+        const start = new Date(startDateStr);
+        const end = new Date(endDateStr);
+        if (isNaN(start) || isNaN(end) || start > end) {
+            alert("Некорректный диапазон дат");
+            return;
+        }
+        const filtered = incomes.filter(inc => inc.category === category && inc.date >= startDateStr && inc.date <= endDateStr);
+        if (filtered.length === 0) {
+            document.getElementById("categoryReportResult").innerHTML = `<div style="background:#fff7ed; border-radius:20px; padding:24px; text-align:center;">⚠️ За период ${startDateStr} — ${endDateStr} нет доходов в категории "${escapeHtml(category)}".</div>`;
+            return;
+        }
+        let totalSum = 0;
+        let detailsHtml = "";
+        for (let inc of filtered) {
+            totalSum += inc.amount;
+            detailsHtml += `<tr><td>${escapeHtml(inc.date)}</td><td style="text-align:right;">${formatMoney(inc.amount)} ₽</td></tr>`;
+        }
+        const reportHtml = `
+            <div class="summary-grid">
+                <div class="total-card"><h3>🏷️ Категория</h3><div><span class="category-badge">${escapeHtml(category)}</span></div><h3>📆 Период</h3><div>${startDateStr} — ${endDateStr}</div><h3>💰 Итого по категории</h3><div class="total-amount">${formatMoney(totalSum)} ₽</div></div>
+                <div class="total-card"><h3>📋 Доходов за период</h3><div>${filtered.length} записей</div><div style="margin-top:12px;"><strong>Средний чек:</strong> ${formatMoney(totalSum / filtered.length)} ₽</div></div>
+            </div>
+            <hr>
+            <div><strong>📋 Детализация по категории "${escapeHtml(category)}"</strong></div>
+            <div class="table-wrapper"><table><thead><tr><th>Дата</th><th style="text-align:right;">Сумма (₽)</th></tr></thead><tbody>${detailsHtml}</tbody></table></div>
+        `;
+        document.getElementById("categoryReportResult").innerHTML = reportHtml;
+    }
+
+    // ------------------- ИНИЦИАЛИЗАЦИЯ И ОБРАБОТЧИКИ -------------------
+    function setDefaultDates() {
+        const today = new Date();
+        const monthAgo = new Date(); monthAgo.setMonth(today.getMonth() - 1);
+        const startGeneral = document.getElementById("reportStartDateGeneral");
+        const endGeneral = document.getElementById("reportEndDateGeneral");
+        const startCat = document.getElementById("reportStartDateCategory");
+        const endCat = document.getElementById("reportEndDateCategory");
+        const dateInput = document.getElementById("dateInput");
+        if (startGeneral && !startGeneral.value) startGeneral.value = monthAgo.toISOString().split('T')[0];
+        if (endGeneral && !endGeneral.value) endGeneral.value = today.toISOString().split('T')[0];
+        if (startCat && !startCat.value) startCat.value = monthAgo.toISOString().split('T')[0];
+        if (endCat && !endCat.value) endCat.value = today.toISOString().split('T')[0];
+        if (dateInput && !dateInput.value) dateInput.value = today.toISOString().split('T')[0];
+    }
+
+    function setupEventListeners() {
+        // Добавление дохода
+        document.getElementById("addIncomeBtn")?.addEventListener("click", () => {
+            const amount = parseFloat(document.getElementById("amountInput")?.value);
+            const category = document.getElementById("categoryInput")?.value;
+            const date = document.getElementById("dateInput")?.value;
+            if (addIncome(amount, category, date)) {
+                document.getElementById("amountInput").value = "";
+                document.getElementById("categoryInput").value = "";
+                document.getElementById("dateInput").value = new Date().toISOString().split('T')[0];
+                document.getElementById("amountInput").focus();
+            }
+        });
+        document.getElementById("clearAllBtn")?.addEventListener("click", clearAllIncomes);
+        // Общие отчёты
+        document.getElementById("generateGeneralReportBtn")?.addEventListener("click", () => {
+            const start = document.getElementById("reportStartDateGeneral")?.value;
+            const end = document.getElementById("reportEndDateGeneral")?.value;
+            if (start && end) generateGeneralReport(start, end);
+            else alert("Выберите даты для общего отчёта");
+        });
+        // Отчёт по категории
+        document.getElementById("generateCategoryReportBtn")?.addEventListener("click", () => {
+            const category = document.getElementById("categorySelectReport")?.value;
+            const start = document.getElementById("reportStartDateCategory")?.value;
+            const end = document.getElementById("reportEndDateCategory")?.value;
+            if (!category) alert("Выберите категорию");
+            else if (start && end) generateCategoryReport(category, start, end);
+            else alert("Укажите период (начало и конец)");
+        });
+        // Добавление категории
+        document.getElementById("addCategoryBtn")?.addEventListener("click", () => {
+            const newCat = document.getElementById("newCategoryName")?.value;
+            if (newCat && addCategory(newCat)) document.getElementById("newCategoryName").value = "";
+            else if (!newCat) alert("Введите название категории");
+        });
+        // Вкладки
+        const tabGeneral = document.getElementById("tabGeneralBtn");
+        const tabCategory = document.getElementById("tabCategoryBtn");
+        const paneGeneral = document.getElementById("generalReportPane");
+        const paneCategory = document.getElementById("categoryReportPane");
+        if (tabGeneral && tabCategory) {
+            tabGeneral.addEventListener("click", () => {
+                tabGeneral.classList.add("active");
+                tabCategory.classList.remove("active");
+                paneGeneral.classList.add("active-pane");
+                paneCategory.classList.remove("active-pane");
+            });
+            tabCategory.addEventListener("click", () => {
+                tabCategory.classList.add("active");
+                tabGeneral.classList.remove("active");
+                paneCategory.classList.add("active-pane");
+                paneGeneral.classList.remove("active-pane");
+                updateCategorySelect(); // обновить список категорий при показе
+            });
+        }
+        // Enter на полях
+        ["amountInput", "categoryInput", "dateInput"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener("keypress", (e) => { if (e.key === "Enter") document.getElementById("addIncomeBtn")?.click(); });
+        });
+        const newCatField = document.getElementById("newCategoryName");
+        if (newCatField) newCatField.addEventListener("keypress", (e) => { if (e.key === "Enter") document.getElementById("addCategoryBtn")?.click(); });
+    }
+
+    function init() {
+        loadCategories();
+        loadIncomes();
+        renderAllIncomes();
+        updateCategoryDatalist();
+        renderCategoriesList();
+        updateCategorySelect();
+        setDefaultDates();
+        setupEventListeners();
+        setTimeout(() => {
+            const start = document.getElementById("reportStartDateGeneral")?.value;
+            const end = document.getElementById("reportEndDateGeneral")?.value;
+            if (start && end && incomes.length > 0) generateGeneralReport(start, end);
+            else if (incomes.length === 0) document.getElementById("generalReportResult").innerHTML = `<div style="padding:24px;text-align:center;">Добавьте доходы для отчёта</div>`;
+        }, 50);
+    }
+    init();
+</script>
+</body>
+</html>
+```
